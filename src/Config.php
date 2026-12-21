@@ -279,4 +279,26 @@ class Config
         $this->proxy = $proxy;
         return $this;
     }
+
+    /**
+     * Mask the API key, the API secret and the proxy password in var_dump() and print_r() output.
+     * @return array
+     */
+    public function __debugInfo()
+    {
+        $info = get_object_vars($this);
+        foreach (['apiKey', 'apiSecret'] as $name) {
+            if (!empty($info[$name])) {
+                $info[$name] = '[REDACTED]';
+            }
+        }
+
+        if (is_string($this->proxy) && ($at = strrpos($this->proxy, '@')) !== false) {
+            $schemeEnd = strpos($this->proxy, '://');
+            $prefix = ($schemeEnd !== false && $schemeEnd < $at) ? substr($this->proxy, 0, $schemeEnd + 3) : '';
+            $info['proxy'] = $prefix . '[REDACTED]' . substr($this->proxy, $at);
+        }
+
+        return $info;
+    }
 }
